@@ -1,170 +1,325 @@
-/* Classic government payroll / HRMS theme — Tamil-friendly compact layout */
+/* Aganox LMS — simple, modern glass theme.
+ *
+ * Principles
+ * - One surface per section: nested cards flatten automatically, so pages read
+ *   as a few calm panels instead of boxes inside boxes.
+ * - Glass is cheap: a fixed gradient layer sits behind semi-opaque surfaces.
+ *   backdrop-filter is used only on the sticky header, menus and modals.
+ * - Fast: system fonts (Segoe UI / Nirmala UI on Windows cover Latin and Tamil),
+ *   no web-font download, and short color-only transitions.
+ * Class names (gov-*, auth-*, …) are kept so templates keep working.
+ */
 
+/* ── Tokens ─────────────────────────────────────────────── */
 :root {
-  --gov-navy: #1a3a5c;
-  --gov-navy-dark: #0f2840;
-  --gov-accent: #1a4480;
-  --gov-accent-hover: #15376b;
-  --gov-head-bg: #dce6f0;
-  --gov-panel-bg: #ffffff;
-  --gov-page-bg: #eef1f4;
-  --gov-border: #7a8a99;
-  --gov-border-light: #b8c4ce;
-  --gov-ink: #1a1a1a;
-  --gov-muted: #4a5568;
-  --gov-success: #2e6b4f;
-  --gov-topbar-from: #1a3a5c;
-  --gov-topbar-to: #0f2840;
-  --gov-menubar-bg: #f4f6f8;
-  --gov-row-hover: #f0f4f8;
-  --gov-footer-bg: #f8f9fa;
-  --gov-font: "Source Sans 3", "Segoe UI", Tahoma, sans-serif;
-  --gov-font-ta: "Noto Sans Tamil", "Latha", "Tamil Sangam MN", sans-serif;
-  --gov-font-size: 13px;
-  --gov-font-size-ta: 11.5px;
-  --gov-line-height: 1.4;
-  --gov-line-height-ta: 1.55;
+  color-scheme: light;
 
-  /* legacy aliases used by btn-aganox */
-  --aganox-ink: var(--gov-ink);
-  --aganox-accent: var(--gov-accent);
-  --aganox-line: var(--gov-border-light);
+  --ax-font: system-ui, -apple-system, "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --ax-font-ta: "Nirmala UI", "Noto Sans Tamil", "Latha", "Tamil Sangam MN", system-ui, sans-serif;
+  --ax-font-size: 14px;
+  --ax-font-size-ta: 13px;
+
+  --ax-page: #eef1f8;
+  --ax-blob-1: rgba(99, 102, 241, 0.34);
+  --ax-blob-2: rgba(14, 165, 233, 0.3);
+  --ax-blob-3: rgba(236, 72, 153, 0.16);
+
+  --ax-surface: rgba(255, 255, 255, 0.68);
+  --ax-surface-strong: rgba(255, 255, 255, 0.9);
+  --ax-surface-sunken: rgba(15, 23, 42, 0.035);
+  --ax-glass: rgba(255, 255, 255, 0.62);
+  --ax-glass-border: rgba(255, 255, 255, 0.7);
+  --ax-line: rgba(15, 23, 42, 0.08);
+  --ax-line-strong: rgba(15, 23, 42, 0.14);
+
+  --ax-ink: #0f172a;
+  --ax-ink-2: #334155;
+  --ax-muted: #64748b;
+
+  --ax-accent: #4f46e5;
+  --ax-accent-2: #0ea5e9;
+  --ax-accent-ink: #4338ca;
+  --ax-accent-soft: rgba(79, 70, 229, 0.1);
+  --ax-gradient: linear-gradient(135deg, var(--ax-accent) 0%, var(--ax-accent-2) 100%);
+
+  --ax-success: #059669;
+  --ax-warning: #d97706;
+  --ax-danger: #dc2626;
+
+  --ax-radius-sm: 8px;
+  --ax-radius: 12px;
+  --ax-radius-lg: 18px;
+  --ax-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 32px -18px rgba(15, 23, 42, 0.18);
+  --ax-shadow-pop: 0 18px 48px -16px rgba(15, 23, 42, 0.28);
+  --ax-ring: 0 0 0 3px rgba(79, 70, 229, 0.22);
+  --ax-ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Bootstrap bridge */
+  --bs-body-font-family: var(--ax-font);
+  --bs-body-bg: var(--ax-page);
+  --bs-body-color: var(--ax-ink);
+  --bs-emphasis-color: var(--ax-ink);
+  --bs-secondary-color: var(--ax-muted);
+  --bs-tertiary-color: var(--ax-muted);
+  --bs-border-color: var(--ax-line);
+  --bs-border-radius: var(--ax-radius-sm);
+  --bs-link-color-rgb: 67, 56, 202;
+  --bs-link-hover-color-rgb: 55, 48, 163;
+  --bs-primary: var(--ax-accent);
+  --bs-primary-rgb: 79, 70, 229;
+
+  /* legacy aliases (older markup/styles) */
+  --gov-accent: var(--ax-accent);
+  --gov-ink: var(--ax-ink);
+  --gov-muted: var(--ax-muted);
+  --gov-border: var(--ax-line-strong);
+  --gov-border-light: var(--ax-line);
+  --gov-panel-bg: var(--ax-surface-strong);
+  --gov-head-bg: var(--ax-surface-sunken);
+  --aganox-ink: var(--ax-ink);
+  --aganox-accent: var(--ax-accent);
+  --aganox-line: var(--ax-line);
 }
 
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --ax-page: #0a0f1e;
+  --ax-blob-1: rgba(99, 102, 241, 0.26);
+  --ax-blob-2: rgba(14, 165, 233, 0.16);
+  --ax-blob-3: rgba(168, 85, 247, 0.16);
+
+  --ax-surface: rgba(17, 24, 39, 0.66);
+  --ax-surface-strong: rgba(17, 24, 39, 0.88);
+  --ax-surface-sunken: rgba(255, 255, 255, 0.04);
+  --ax-glass: rgba(15, 23, 42, 0.6);
+  --ax-glass-border: rgba(255, 255, 255, 0.08);
+  --ax-line: rgba(255, 255, 255, 0.08);
+  --ax-line-strong: rgba(255, 255, 255, 0.16);
+
+  --ax-ink: #e5e7eb;
+  --ax-ink-2: #cbd5e1;
+  --ax-muted: #94a3b8;
+
+  --ax-accent: #818cf8;
+  --ax-accent-2: #38bdf8;
+  --ax-accent-ink: #a5b4fc;
+  --ax-accent-soft: rgba(129, 140, 248, 0.14);
+
+  --ax-success: #34d399;
+  --ax-warning: #fbbf24;
+  --ax-danger: #f87171;
+
+  --ax-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 32px -18px rgba(0, 0, 0, 0.6);
+  --ax-shadow-pop: 0 18px 48px -16px rgba(0, 0, 0, 0.7);
+  --ax-ring: 0 0 0 3px rgba(129, 140, 248, 0.3);
+
+  --bs-link-color-rgb: 165, 180, 252;
+  --bs-link-hover-color-rgb: 199, 210, 254;
+  --bs-primary-rgb: 129, 140, 248;
+}
+
+/* ── Base ───────────────────────────────────────────────── */
 html {
-  font-size: var(--gov-font-size);
+  font-size: var(--ax-font-size);
+  -webkit-text-size-adjust: 100%;
 }
 
 html[lang='ta'] {
-  font-size: var(--gov-font-size-ta);
+  font-size: var(--ax-font-size-ta);
 }
 
 html,
 body {
-  height: 100%;
+  min-height: 100%;
   margin: 0;
-  color: var(--gov-ink);
-  background: var(--gov-page-bg);
-  font-family: var(--gov-font);
-  line-height: var(--gov-line-height);
+}
+
+body {
+  position: relative;
+  color: var(--ax-ink);
+  background: var(--ax-page);
+  font-family: var(--ax-font);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 html[lang='ta'] body {
-  font-family: var(--gov-font-ta);
-  line-height: var(--gov-line-height-ta);
+  font-family: var(--ax-font-ta);
+  line-height: 1.6;
+}
+
+/* Fixed gradient layer behind everything: painted once, composited on scroll. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(70vw 60vh at 0% 0%, var(--ax-blob-1), transparent 70%),
+    radial-gradient(60vw 55vh at 100% 10%, var(--ax-blob-2), transparent 70%),
+    radial-gradient(70vw 60vh at 60% 110%, var(--ax-blob-3), transparent 70%);
 }
 
 a {
-  color: var(--gov-accent);
+  color: var(--ax-accent-ink);
   text-decoration: none;
+  transition: color 120ms var(--ax-ease);
 }
 
 a:hover {
-  color: var(--gov-accent-hover);
-  text-decoration: underline;
+  color: var(--ax-accent);
 }
 
-/* ── Top application bar ── */
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6 {
+  color: var(--ax-ink);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+code {
+  color: var(--ax-accent-ink);
+  font-weight: 600;
+}
+
+.text-muted,
+.text-body-secondary {
+  color: var(--ax-muted) !important;
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--ax-ring);
+  border-radius: var(--ax-radius-sm);
+}
+
+::selection {
+  background: var(--ax-accent-soft);
+}
+
+/* ── App header (glass, sticky) ─────────────────────────── */
+.ax-header {
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+  background: var(--ax-glass);
+  border-bottom: 1px solid var(--ax-line);
+  -webkit-backdrop-filter: saturate(160%) blur(16px);
+  backdrop-filter: saturate(160%) blur(16px);
+}
+
+/* On phones the menu wraps to several rows, so the header scrolls away instead of sticking. */
+@media (max-width: 767.98px) {
+  .ax-header {
+    position: relative;
+  }
+}
+
 .gov-topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.45rem 1rem;
-  background: linear-gradient(180deg, var(--gov-topbar-from) 0%, var(--gov-topbar-to) 100%);
-  border-bottom: 3px solid #c9a227;
-  color: #fff;
+  gap: 1rem;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0.65rem 1.25rem 0.35rem;
 }
 
 .gov-topbar-brand {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.6rem;
   font-weight: 700;
   font-size: 1.05rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: #fff;
-  text-decoration: none;
+  letter-spacing: -0.01em;
+  color: var(--ax-ink);
 }
 
 .gov-topbar-brand:hover {
-  color: #fff;
-  text-decoration: none;
+  color: var(--ax-ink);
 }
 
 .gov-topbar-brand .bi {
-  font-size: 1.2rem;
-  color: #c9a227;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 10px;
+  font-size: 1rem;
+  color: #fff;
+  background: var(--ax-gradient);
+  box-shadow: 0 6px 16px -6px rgba(79, 70, 229, 0.6);
 }
 
 .gov-topbar-meta {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  font-size: 0.85rem;
+  gap: 0.5rem;
+  font-size: 0.9rem;
 }
 
 .gov-topbar-user {
   display: none;
   align-items: center;
-  gap: 0.35rem;
-  opacity: 0.92;
-  color: #fff;
-  text-decoration: none;
+  gap: 0.4rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  color: var(--ax-ink-2);
+  transition: background-color 120ms var(--ax-ease);
 }
 
 .gov-topbar-user:hover {
-  color: #fff;
-  text-decoration: underline;
-  opacity: 1;
+  color: var(--ax-ink);
+  background: var(--ax-surface-sunken);
 }
 
 @media (min-width: 768px) {
   .gov-topbar-user {
-    display: flex;
+    display: inline-flex;
   }
 }
 
-/* ── Horizontal menu bar ── */
 .gov-menubar {
   display: flex;
   flex-wrap: wrap;
-  align-items: stretch;
-  gap: 0;
-  padding: 0;
-  background: var(--gov-menubar-bg);
-  border-bottom: 2px solid var(--gov-border);
+  align-items: center;
+  gap: 0.15rem;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0.15rem 1rem 0.5rem;
 }
 
 .gov-menubar .nav-link {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  padding: 0.45rem 0.7rem;
-  font-size: 0.92em;
-  font-weight: 600;
-  color: var(--gov-navy);
-  border-right: 1px solid var(--gov-border-light);
-  border-radius: 0;
+  gap: 0.4rem;
+  padding: 0.4rem 0.75rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  font-size: 0.92rem;
+  font-weight: 550;
+  color: var(--ax-ink-2);
   white-space: nowrap;
+  transition: background-color 120ms var(--ax-ease), color 120ms var(--ax-ease);
 }
 
 .gov-menubar .nav-link .bi {
   font-size: 0.95rem;
-  opacity: 0.85;
+  opacity: 0.8;
 }
 
 .gov-menubar .nav-link:hover {
-  background: var(--gov-head-bg);
-  color: var(--gov-navy-dark);
-  text-decoration: none;
+  color: var(--ax-ink);
+  background: var(--ax-surface-sunken);
 }
 
 .gov-menubar .nav-link.active {
-  background: var(--gov-head-bg);
-  color: var(--gov-accent);
-  box-shadow: inset 0 -3px 0 var(--gov-accent);
+  color: var(--ax-accent-ink);
+  background: var(--ax-accent-soft);
 }
 
 .gov-menubar .nav-item.dropdown {
@@ -172,605 +327,831 @@ a:hover {
 }
 
 .gov-menubar .dropdown-toggle::after {
-  margin-left: 0.35rem;
+  margin-left: 0.25rem;
+  border-top-width: 0.28em;
+  opacity: 0.6;
+}
+
+/* ── Menus ──────────────────────────────────────────────── */
+.dropdown-menu {
+  --bs-dropdown-bg: var(--ax-surface-strong);
+  --bs-dropdown-color: var(--ax-ink);
+  --bs-dropdown-border-color: var(--ax-line);
+  --bs-dropdown-link-color: var(--ax-ink-2);
+  --bs-dropdown-link-hover-bg: var(--ax-surface-sunken);
+  --bs-dropdown-link-hover-color: var(--ax-ink);
+  --bs-dropdown-link-active-bg: var(--ax-accent-soft);
+  --bs-dropdown-link-active-color: var(--ax-accent-ink);
+  padding: 0.35rem;
+  border-radius: var(--ax-radius);
+  box-shadow: var(--ax-shadow-pop);
+  -webkit-backdrop-filter: saturate(160%) blur(16px);
+  backdrop-filter: saturate(160%) blur(16px);
 }
 
 .gov-menubar .dropdown-menu {
   position: absolute;
-  top: 100%;
+  top: calc(100% + 0.35rem);
   left: 0;
   z-index: 1050;
-  min-width: 12rem;
+  min-width: 13rem;
   margin: 0;
-  border-radius: 0 0 0.25rem 0.25rem;
-  border-top: none;
-  box-shadow: 0 0.35rem 0.75rem rgba(0, 0, 0, 0.12);
 }
 
-.gov-menubar .dropdown-item {
+.dropdown-item {
   display: flex;
   align-items: center;
-  gap: 0.35rem;
-  font-weight: 600;
-  font-size: 0.92em;
-}
-
-.gov-menubar .dropdown-item.active,
-.gov-menubar .dropdown-item:active {
-  background: var(--gov-head-bg);
-  color: var(--gov-accent);
-}
-
-.salary-entry-photo {
-  width: 72px;
-  height: 72px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-weight: 700;
-  font-size: 1.25rem;
-  background: var(--gov-head-bg);
-  color: var(--gov-navy);
-  border: 2px solid var(--gov-border);
-}
-
-.salary-entry-fields {
-  display: flex;
-  flex-direction: column;
-  gap: 0.45rem;
-}
-
-.salary-entry-field-row {
-  display: grid;
-  grid-template-columns: 1fr 7rem;
   gap: 0.5rem;
-  align-items: center;
-}
-
-.salary-entry-field-row label {
-  margin: 0;
-  font-size: 0.92em;
-  font-weight: 600;
-}
-
-.salary-entry-total-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 0.75rem;
-  padding-top: 0.75rem;
-  border-top: 2px solid var(--gov-border);
-  font-weight: 700;
-}
-
-.salary-entry-net-value {
-  font-size: 2rem;
-  font-weight: 700;
-  color: var(--gov-accent);
-  line-height: 1.1;
-}
-
-/* ── Main content area ── */
-.gov-content {
-  padding: 0.75rem 1rem 1.5rem;
-  max-width: 1400px;
-}
-
-/* Page title bars (first header / toolbar on each page) */
-.gov-content header.mb-4,
-.gov-content > * > .d-flex.align-items-center.mb-4,
-.gov-content > * > .d-flex.align-items-center.mb-4.gap-2,
-.gov-content > * > .d-flex.align-items-center.mb-4.flex-wrap {
   padding: 0.45rem 0.65rem;
-  margin-bottom: 0.65rem !important;
-  background: var(--gov-head-bg);
-  border: 1px solid var(--gov-border);
-  border-left: 4px solid var(--gov-accent);
+  border-radius: var(--ax-radius-sm);
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+
+/* ── Page layout ────────────────────────────────────────── */
+.gov-content {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 3rem;
+}
+
+/* Page title row: the first header / toolbar on each page — plain, no box. */
+.gov-content header.mb-4,
+.gov-content > * > .d-flex.align-items-center.mb-4 {
+  margin-bottom: 1.25rem !important;
 }
 
 .gov-content header.mb-4 h1,
-.gov-content .d-flex.align-items-center.mb-4 .h4,
-.gov-content .d-flex.align-items-center.mb-4 h1 {
+.gov-content > * > .d-flex.align-items-center.mb-4 h1,
+.gov-content > * > .d-flex.align-items-center.mb-4 .h4 {
   margin: 0;
-  font-size: 0.95rem;
+  font-size: 1.6rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: var(--gov-navy);
+  letter-spacing: -0.02em;
+  color: var(--ax-ink);
 }
 
-.gov-content header.mb-4 p,
-.gov-content header.mb-4 .text-muted {
-  margin: 0.15rem 0 0;
-  font-size: 0.88em;
-  color: var(--gov-muted) !important;
+.gov-content header.mb-4 p {
+  margin: 0.25rem 0 0;
+  font-size: 0.95rem;
+  color: var(--ax-muted);
 }
 
-.dashboard-balance-card[data-leave-code='CL'] .dashboard-leave-badge {
-  background-color: #2f6fed;
-}
-
-.dashboard-balance-card[data-leave-code='EL'] .dashboard-leave-badge {
-  background-color: #2f7d4a;
-}
-
-.dashboard-panel + .dashboard-panel {
-  margin-top: 1rem;
+/* ── Surfaces ───────────────────────────────────────────── */
+.gov-section,
+.card {
+  position: relative;
+  margin-bottom: 1rem;
+  color: var(--ax-ink);
+  background: var(--ax-surface);
+  border: 1px solid var(--ax-glass-border);
+  border-radius: var(--ax-radius-lg);
+  box-shadow: var(--ax-shadow);
+  background-clip: padding-box;
 }
 
 .card {
-  border: 1px solid var(--gov-border) !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  background: var(--gov-panel-bg);
-  margin-bottom: 0.65rem;
+  --bs-card-bg: transparent;
+  --bs-card-border-width: 0;
+  --bs-card-cap-bg: transparent;
 }
 
+/* Rows of cards in Bootstrap grids: spacing comes from the gutter. */
+.row > [class*='col'] > .card {
+  margin-bottom: 0;
+}
+
+.gov-section-head,
 .card-header {
-  padding: 0.4rem 0.65rem !important;
-  background: var(--gov-head-bg) !important;
-  border-bottom: 2px solid var(--gov-border) !important;
-  font-size: 0.88em;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
-  color: var(--gov-navy);
-  border-radius: 0 !important;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.5rem;
+  padding: 1rem 1.25rem 0.25rem;
+  background: transparent;
+  border: 0;
+  font-size: 1rem;
+  font-weight: 650;
+  letter-spacing: -0.005em;
+  color: var(--ax-ink);
 }
 
+.gov-section-head > .bi,
+.card-header > .bi {
+  color: var(--ax-accent);
+}
+
+/* Header actions (buttons, button groups) sit on the right; titles stay left. */
+.gov-section-head > .btn,
+.gov-section-head > .btn-group,
+.card-header > .btn,
+.card-header > .btn-group {
+  margin-left: auto;
+}
+
+.card-header.bg-white {
+  background: transparent !important;
+}
+
+.gov-section-body,
 .card-body {
-  padding: 0.65rem !important;
+  padding: 1rem 1.25rem 1.25rem;
 }
 
 .card-footer {
-  padding: 0.45rem 0.65rem !important;
-  background: var(--gov-footer-bg) !important;
-  border-top: 1px solid var(--gov-border-light) !important;
-  border-radius: 0 !important;
+  padding: 0.85rem 1.25rem;
+  background: transparent;
+  border-top: 1px solid var(--ax-line);
 }
 
-.gov-section {
-  border: 1px solid var(--gov-border);
-  background: var(--gov-panel-bg);
-  margin-bottom: 0.65rem;
+/* Fewer boxes: anything card-like inside a surface loses its own box. */
+.gov-section .card,
+.card .card,
+.gov-section .gov-section {
+  margin-bottom: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
 }
 
-.gov-section-head {
+.gov-section .card-header,
+.card .card-header {
+  padding: 0 0 0.5rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ax-muted);
+}
+
+.gov-section .card-body,
+.card .card .card-body {
+  padding: 0;
+}
+
+.gov-section .list-group-flush .list-group-item,
+.card .card .list-group-flush .list-group-item {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+/* Bootstrap utilities that used to fight the theme. */
+.shadow-sm {
+  box-shadow: var(--ax-shadow) !important;
+}
+
+.gov-section .shadow-sm,
+.card .shadow-sm {
+  box-shadow: none !important;
+}
+
+.bg-white {
+  background-color: var(--ax-surface-strong) !important;
+}
+
+.bg-light {
+  background-color: var(--ax-surface-sunken) !important;
+}
+
+.border,
+.border-top,
+.border-bottom,
+.border-start,
+.border-end {
+  border-color: var(--ax-line) !important;
+}
+
+/* ── Stats (inline, no boxes) ───────────────────────────── */
+.ax-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0;
+}
+
+.ax-stat {
+  padding: 0.25rem 1.25rem;
+  border-left: 1px solid var(--ax-line);
+}
+
+.ax-stat:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.ax-stat-label {
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  padding: 0.4rem 0.65rem;
-  background: var(--gov-head-bg);
-  border-bottom: 2px solid var(--gov-border);
-  font-size: 0.88em;
+  font-size: 0.85rem;
+  color: var(--ax-muted);
+}
+
+.ax-stat-hint {
+  font-size: 0.8rem;
+  color: var(--ax-muted);
+}
+
+@media (max-width: 575.98px) {
+  .ax-stats {
+    grid-template-columns: repeat(2, 1fr);
+    row-gap: 1rem;
+  }
+
+  .ax-stat:nth-child(odd) {
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+
+.gov-stat-value {
+  font-size: 1.9rem;
   font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--ax-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.ax-gradient-text {
+  background: var(--ax-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.ax-divider {
+  height: 1px;
+  margin: 1.25rem 0;
+  background: var(--ax-line);
+  border: 0;
+}
+
+.ax-subhead {
+  margin: 0 0 0.5rem;
+  font-size: 0.82rem;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.02em;
-  color: var(--gov-navy);
+  letter-spacing: 0.06em;
+  color: var(--ax-muted);
 }
 
-.gov-section-body {
-  padding: 0.65rem;
+.ax-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-/* ── Tables ── */
+.ax-list > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.55rem 0;
+  border-top: 1px solid var(--ax-line);
+}
+
+.ax-list > li:first-child {
+  border-top: 0;
+}
+
+.ax-empty {
+  color: var(--ax-muted);
+}
+
+.ax-bar {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--ax-surface-sunken);
+}
+
+.ax-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--ax-gradient);
+}
+
+.ax-bar.ax-bar-success > span {
+  background: linear-gradient(90deg, #10b981, #22d3ee);
+}
+
+.dashboard-leave-badge {
+  color: #fff;
+  background: var(--ax-gradient);
+}
+
+.dashboard-leave-badge[data-leave-code='EL'] {
+  background: linear-gradient(135deg, #059669, #22d3ee);
+}
+
+/* ── Tables ─────────────────────────────────────────────── */
 .table {
+  --bs-table-bg: transparent;
+  --bs-table-color: var(--ax-ink);
+  --bs-table-border-color: var(--ax-line);
+  --bs-table-hover-bg: var(--ax-surface-sunken);
+  --bs-table-hover-color: var(--ax-ink);
+  --bs-table-striped-bg: var(--ax-surface-sunken);
+  --bs-table-striped-color: var(--ax-ink);
   margin-bottom: 0;
-  font-size: 0.92em;
+  font-size: 0.93rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .table > :not(caption) > * > * {
-  padding: 0.35rem 0.5rem;
-  border-color: var(--gov-border-light);
+  padding: 0.65rem 0.75rem;
+  border-bottom-color: var(--ax-line);
 }
 
 .table thead th {
-  background: var(--gov-head-bg);
-  border-bottom: 2px solid var(--gov-border) !important;
-  font-weight: 700;
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+  background: transparent;
+  border-bottom: 1px solid var(--ax-line-strong);
+  font-size: 0.75rem;
+  font-weight: 600;
   text-transform: uppercase;
-  font-size: 0.82em;
-  letter-spacing: 0.02em;
-  color: var(--gov-navy);
+  letter-spacing: 0.06em;
+  color: var(--ax-muted);
   white-space: nowrap;
 }
 
-.table-hover tbody tr:hover {
-  background: var(--gov-row-hover);
+.table tbody tr:last-child > * {
+  border-bottom: 0;
 }
 
-/* ── Forms ── */
+.table-light,
+.table > thead.table-light > tr > th {
+  --bs-table-bg: transparent;
+  --bs-table-color: var(--ax-muted);
+}
+
+/* ── Forms ──────────────────────────────────────────────── */
 .form-label {
-  margin-bottom: 0.15rem;
-  font-size: 0.88em;
-  font-weight: 600;
-  color: var(--gov-navy);
+  margin-bottom: 0.3rem;
+  font-size: 0.88rem;
+  font-weight: 550;
+  color: var(--ax-ink-2);
 }
 
 .form-control,
 .form-select {
-  border-radius: 0;
-  border-color: var(--gov-border);
-  font-size: 0.92em;
-  padding: 0.3rem 0.5rem;
-  min-height: calc(1.5em + 0.6rem + 2px);
+  min-height: 2.5rem;
+  padding: 0.45rem 0.75rem;
+  font-size: 0.95rem;
+  color: var(--ax-ink);
+  background-color: var(--ax-surface-strong);
+  border: 1px solid var(--ax-line-strong);
+  border-radius: var(--ax-radius-sm);
+  transition: border-color 120ms var(--ax-ease), box-shadow 120ms var(--ax-ease);
+}
+
+.form-control-sm,
+.form-select-sm {
+  min-height: 2.1rem;
+  padding: 0.3rem 0.6rem;
+  font-size: 0.88rem;
+}
+
+.form-control::placeholder {
+  color: var(--ax-muted);
+  opacity: 0.8;
 }
 
 .form-control:focus,
 .form-select:focus {
-  border-color: var(--gov-accent);
-  box-shadow: 0 0 0 0.15rem rgba(26, 68, 128, 0.2);
+  color: var(--ax-ink);
+  background-color: var(--ax-surface-strong);
+  border-color: var(--ax-accent);
+  box-shadow: var(--ax-ring);
 }
 
-/* ── Buttons ── */
+.form-control:disabled,
+.form-select:disabled,
+.form-control[readonly] {
+  background-color: var(--ax-surface-sunken);
+}
+
+.form-check-input {
+  border-color: var(--ax-line-strong);
+}
+
+.form-check-input:checked {
+  background-color: var(--ax-accent);
+  border-color: var(--ax-accent);
+}
+
+.form-check-input:focus {
+  border-color: var(--ax-accent);
+  box-shadow: var(--ax-ring);
+}
+
+.input-group-text {
+  background: var(--ax-surface-sunken);
+  border-color: var(--ax-line-strong);
+  color: var(--ax-muted);
+}
+
+/* ── Buttons ────────────────────────────────────────────── */
 .btn {
-  border-radius: 0;
-  font-size: 0.88em;
-  font-weight: 600;
-  padding: 0.3rem 0.65rem;
+  --bs-btn-border-radius: var(--ax-radius-sm);
+  --bs-btn-font-weight: 550;
+  --bs-btn-padding-y: 0.45rem;
+  --bs-btn-padding-x: 0.95rem;
+  --bs-btn-font-size: 0.92rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  transition: background-color 120ms var(--ax-ease), border-color 120ms var(--ax-ease),
+    color 120ms var(--ax-ease), box-shadow 120ms var(--ax-ease), filter 120ms var(--ax-ease);
 }
 
 .btn-sm {
-  font-size: 0.82em;
-  padding: 0.2rem 0.45rem;
+  --bs-btn-padding-y: 0.28rem;
+  --bs-btn-padding-x: 0.65rem;
+  --bs-btn-font-size: 0.84rem;
 }
 
-.btn-aganox {
-  background: var(--gov-accent);
-  border-color: var(--gov-accent);
+.btn:focus-visible {
+  box-shadow: var(--ax-ring);
+}
+
+.btn-aganox,
+.btn-primary {
   color: #fff;
+  background: var(--ax-gradient);
+  border: 0;
+  box-shadow: 0 6px 16px -8px rgba(79, 70, 229, 0.65);
 }
 
 .btn-aganox:hover,
-.btn-aganox:focus {
-  background: var(--gov-accent-hover);
-  border-color: var(--gov-accent-hover);
+.btn-aganox:focus,
+.btn-primary:hover,
+.btn-primary:focus {
   color: #fff;
+  background: var(--ax-gradient);
+  filter: brightness(1.06);
 }
 
-.btn-outline-secondary {
-  border-color: var(--gov-border);
-  color: var(--gov-navy);
+.btn-aganox:active,
+.btn-primary:active {
+  color: #fff !important;
+  filter: brightness(0.96);
 }
 
-.btn-outline-secondary:hover {
-  background: var(--gov-head-bg);
-  border-color: var(--gov-border);
-  color: var(--gov-navy-dark);
+.btn-aganox:disabled,
+.btn-primary:disabled {
+  color: #fff;
+  background: var(--ax-gradient);
+  opacity: 0.55;
 }
 
-/* ── Nav tabs (admin) ── */
+.btn-outline-secondary,
+.btn-light {
+  --bs-btn-color: var(--ax-ink-2);
+  --bs-btn-bg: var(--ax-surface-strong);
+  --bs-btn-border-color: var(--ax-line-strong);
+  --bs-btn-hover-color: var(--ax-ink);
+  --bs-btn-hover-bg: var(--ax-surface-strong);
+  --bs-btn-hover-border-color: var(--ax-muted);
+  --bs-btn-active-color: var(--ax-ink);
+  --bs-btn-active-bg: var(--ax-surface-sunken);
+  --bs-btn-active-border-color: var(--ax-muted);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--ax-accent-ink);
+  --bs-btn-border-color: rgba(79, 70, 229, 0.35);
+  --bs-btn-hover-color: var(--ax-accent-ink);
+  --bs-btn-hover-bg: var(--ax-accent-soft);
+  --bs-btn-hover-border-color: var(--ax-accent);
+  --bs-btn-active-color: var(--ax-accent-ink);
+  --bs-btn-active-bg: var(--ax-accent-soft);
+  --bs-btn-active-border-color: var(--ax-accent);
+}
+
+.btn-outline-danger {
+  --bs-btn-border-color: rgba(220, 38, 38, 0.35);
+}
+
+.btn-link {
+  --bs-btn-color: var(--ax-accent-ink);
+  --bs-btn-hover-color: var(--ax-accent);
+}
+
+.gov-topbar .btn-outline-light {
+  --bs-btn-color: var(--ax-ink-2);
+  --bs-btn-bg: transparent;
+  --bs-btn-border-color: var(--ax-line-strong);
+  --bs-btn-hover-color: var(--ax-ink);
+  --bs-btn-hover-bg: var(--ax-surface-sunken);
+  --bs-btn-hover-border-color: var(--ax-line-strong);
+  --bs-btn-active-color: var(--ax-ink);
+  --bs-btn-active-bg: var(--ax-surface-sunken);
+  border-radius: 999px;
+}
+
+/* ── Tabs → segmented control ───────────────────────────── */
 .nav-tabs {
-  border-bottom: 2px solid var(--gov-border);
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+  padding: 0.25rem;
+  border: 1px solid var(--ax-glass-border);
+  border-radius: var(--ax-radius);
+  background: var(--ax-surface);
+  box-shadow: var(--ax-shadow);
 }
 
 .nav-tabs .nav-link {
-  border-radius: 0;
-  font-size: 0.88em;
-  font-weight: 600;
-  color: var(--gov-navy);
-  border-color: transparent;
+  margin: 0;
+  padding: 0.4rem 0.85rem;
+  border: 0;
+  border-radius: var(--ax-radius-sm);
+  font-size: 0.9rem;
+  font-weight: 550;
+  color: var(--ax-ink-2);
+  transition: background-color 120ms var(--ax-ease), color 120ms var(--ax-ease);
+}
+
+.nav-tabs .nav-link:hover {
+  color: var(--ax-ink);
+  background: var(--ax-surface-sunken);
 }
 
 .nav-tabs .nav-link.active {
-  background: var(--gov-head-bg);
-  border-color: var(--gov-border) var(--gov-border) var(--gov-head-bg);
-  color: var(--gov-accent);
+  color: #fff;
+  background: var(--ax-gradient);
+  box-shadow: 0 4px 12px -6px rgba(79, 70, 229, 0.6);
 }
 
-/* ── Lists inside panels ── */
+.nav-pills .nav-link {
+  border-radius: 999px;
+}
+
+.nav-pills .nav-link.active {
+  background: var(--ax-gradient);
+}
+
+/* ── Lists ──────────────────────────────────────────────── */
+.list-group {
+  --bs-list-group-bg: transparent;
+  --bs-list-group-color: var(--ax-ink);
+  --bs-list-group-border-color: var(--ax-line);
+  --bs-list-group-action-hover-bg: var(--ax-surface-sunken);
+  --bs-list-group-active-bg: var(--ax-accent-soft);
+  --bs-list-group-active-color: var(--ax-accent-ink);
+  --bs-list-group-active-border-color: var(--ax-line);
+}
+
 .list-group-item {
-  border-color: var(--gov-border-light);
-  padding: 0.4rem 0.65rem;
-  font-size: 0.92em;
+  padding: 0.6rem 1.25rem;
+  font-size: 0.93rem;
 }
 
-/* ── Alerts ── */
+/* ── Feedback ───────────────────────────────────────────── */
 .alert {
-  border-radius: 0;
+  --bs-alert-border-radius: var(--ax-radius);
+  padding: 0.75rem 1rem;
+  font-size: 0.93rem;
   border-width: 1px;
-  padding: 0.45rem 0.65rem;
-  font-size: 0.92em;
 }
 
-/* ── Badges ── */
+.alert-light {
+  --bs-alert-bg: var(--ax-surface-sunken);
+  --bs-alert-color: var(--ax-ink-2);
+  --bs-alert-border-color: var(--ax-line);
+}
+
 .badge {
-  border-radius: 0;
+  padding: 0.35em 0.65em;
+  border-radius: 999px;
   font-weight: 600;
-  font-size: 0.78em;
+  font-size: 0.76em;
+  letter-spacing: 0.01em;
 }
 
-/* ── Auth screens ── */
+.badge.text-bg-light {
+  color: var(--ax-ink-2) !important;
+  background-color: var(--ax-surface-sunken) !important;
+}
+
+.badge.text-bg-secondary {
+  color: var(--ax-ink-2) !important;
+  background-color: var(--ax-surface-sunken) !important;
+  box-shadow: inset 0 0 0 1px var(--ax-line);
+}
+
+.badge.text-bg-primary,
+.badge.bg-primary {
+  background: var(--ax-gradient) !important;
+}
+
+.progress {
+  --bs-progress-bg: var(--ax-surface-sunken);
+  --bs-progress-border-radius: 999px;
+  --bs-progress-bar-bg: var(--ax-accent);
+}
+
+.progress-bar.bg-primary {
+  background: var(--ax-gradient) !important;
+}
+
+.spinner-border {
+  color: var(--ax-accent);
+}
+
+/* ── Modal ──────────────────────────────────────────────── */
+.modal-backdrop.show {
+  opacity: 0.35;
+}
+
+.modal-content {
+  color: var(--ax-ink);
+  background: var(--ax-surface-strong);
+  border: 1px solid var(--ax-glass-border);
+  border-radius: var(--ax-radius-lg);
+  box-shadow: var(--ax-shadow-pop);
+  -webkit-backdrop-filter: saturate(160%) blur(20px);
+  backdrop-filter: saturate(160%) blur(20px);
+}
+
+.modal-header,
+.modal-footer {
+  padding: 1rem 1.25rem;
+  border-color: var(--ax-line);
+}
+
+.modal-title {
+  font-size: 1.05rem;
+  font-weight: 650;
+}
+
+.modal-body {
+  padding: 1.25rem;
+}
+
+[data-theme='dark'] .btn-close {
+  filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+/* ── Auth screens ───────────────────────────────────────── */
 .auth-shell {
   min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1rem;
-  background:
-    linear-gradient(180deg, var(--gov-navy-dark) 0%, var(--gov-navy) 35%, var(--gov-page-bg) 35%);
+  padding: 1.5rem;
 }
 
 .auth-panel {
   width: 100%;
-  max-width: 400px;
-  margin: 0;
-  padding: 0;
-  background: var(--gov-panel-bg);
-  border: 2px solid var(--gov-border);
-  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.08);
+  max-width: 420px;
+  background: var(--ax-glass);
+  border: 1px solid var(--ax-glass-border);
+  border-radius: 22px;
+  box-shadow: var(--ax-shadow-pop);
+  -webkit-backdrop-filter: saturate(160%) blur(20px);
+  backdrop-filter: saturate(160%) blur(20px);
 }
 
 .auth-panel-head {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.65rem 0.85rem;
-  background: var(--gov-head-bg);
-  border-bottom: 2px solid var(--gov-border);
+  gap: 0.65rem;
+  padding: 1.5rem 1.75rem 0.5rem;
 }
 
 .auth-panel-head .bi {
-  font-size: 1.4rem;
-  color: var(--gov-accent);
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 12px;
+  font-size: 1.2rem;
+  color: #fff;
+  background: var(--ax-gradient);
+  box-shadow: 0 8px 20px -8px rgba(79, 70, 229, 0.6);
 }
 
 .auth-panel-head h1 {
   margin: 0;
-  font-size: 1rem;
+  font-size: 1.3rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--gov-navy);
-}
-
-.auth-panel-body {
-  padding: 0.85rem;
-}
-
-.auth-panel-tagline {
-  margin: 0 0 0.75rem;
-  font-size: 0.88em;
-  color: var(--gov-muted);
-}
-
-.brand-mark {
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: var(--gov-navy);
-}
-
-.gov-topbar .btn-outline-light {
-  border-color: rgba(255, 255, 255, 0.55);
-  color: #fff;
-  font-size: 0.82em;
-}
-
-.gov-topbar .btn-outline-light:hover {
-  background: rgba(255, 255, 255, 0.12);
-  border-color: #fff;
-  color: #fff;
-}
-
-.gov-topbar .lang-switcher .btn-outline-secondary {
-  border-color: rgba(255, 255, 255, 0.45);
-  color: #fff;
-  background: transparent;
-}
-
-.gov-topbar .lang-switcher .btn-outline-secondary:hover {
-  background: rgba(255, 255, 255, 0.12);
-  color: #fff;
+  letter-spacing: -0.01em;
 }
 
 .auth-panel-head .lang-switcher {
   margin-left: auto;
 }
 
-/* ── Language / theme switchers ── */
+.auth-panel-body {
+  padding: 1rem 1.75rem 1.75rem;
+}
+
+.auth-panel-body .btn-aganox {
+  width: 100%;
+  min-height: 2.75rem;
+}
+
+.auth-panel-tagline {
+  margin: 0 0 1.25rem;
+  font-size: 0.95rem;
+  color: var(--ax-muted);
+}
+
+.brand-mark {
+  font-weight: 700;
+  color: var(--ax-ink);
+}
+
+/* ── Language / theme switchers ─────────────────────────── */
 .lang-switcher .btn,
 .theme-switcher .btn {
-  min-width: 4.5rem;
-  font-size: 0.78em;
+  min-width: 4rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
 }
 
-/* ── Modal (approvals) ── */
-.modal-content {
-  border-radius: 0;
-  border: 2px solid var(--gov-border);
-}
-
-.modal-header {
-  background: var(--gov-head-bg);
-  border-bottom: 2px solid var(--gov-border);
-  padding: 0.5rem 0.75rem;
-}
-
-.modal-title {
-  font-size: 0.92em;
+/* ── Salary entry ───────────────────────────────────────── */
+.salary-entry-photo {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
   font-weight: 700;
-  text-transform: uppercase;
-  color: var(--gov-navy);
-}
-
-.modal-footer {
-  border-top: 1px solid var(--gov-border-light);
-  padding: 0.5rem 0.75rem;
-}
-
-/* ── Dashboard stat cards ── */
-.gov-stat-value {
-  font-size: 1.35rem;
-  font-weight: 700;
-  color: var(--gov-navy);
-  line-height: 1.2;
-}
-
-/* hide decorative shadows from bootstrap utilities */
-.shadow-sm {
-  box-shadow: none !important;
-}
-
-.border-0 {
-  border: 1px solid var(--gov-border) !important;
-}
-
-/* ── Dark theme ── */
-[data-theme='dark'] {
-  color-scheme: dark;
-
-  --gov-navy: #c5d4e3;
-  --gov-navy-dark: #e8edf2;
-  --gov-accent: #5b9bd5;
-  --gov-accent-hover: #7ab3e0;
-  --gov-head-bg: #1e2d3d;
-  --gov-panel-bg: #152028;
-  --gov-page-bg: #0f161c;
-  --gov-border: #3d4f5f;
-  --gov-border-light: #2a3844;
-  --gov-ink: #e8edf2;
-  --gov-muted: #9aa8b5;
-  --gov-topbar-from: #1e2d3d;
-  --gov-topbar-to: #121a22;
-  --gov-menubar-bg: #1a222c;
-  --gov-row-hover: #1a2630;
-  --gov-footer-bg: #121a22;
-
-  --bs-body-bg: var(--gov-page-bg);
-  --bs-body-color: var(--gov-ink);
-  --bs-secondary-color: var(--gov-muted);
-  --bs-tertiary-color: var(--gov-muted);
-  --bs-border-color: var(--gov-border-light);
-  --bs-emphasis-color: var(--gov-ink);
-}
-
-[data-theme='dark'] .gov-topbar {
-  border-bottom-color: #a8892a;
-}
-
-[data-theme='dark'] .gov-menubar .nav-link {
-  color: var(--gov-ink);
-  border-right-color: var(--gov-border);
-}
-
-[data-theme='dark'] .gov-menubar .nav-link:hover {
-  background: #243040;
+  font-size: 1.25rem;
   color: #fff;
+  background: var(--ax-gradient);
+  box-shadow: 0 10px 24px -10px rgba(79, 70, 229, 0.6);
 }
 
-[data-theme='dark'] .gov-menubar .nav-link.active {
-  background: #243040;
-  color: var(--gov-accent);
-  box-shadow: inset 0 -3px 0 var(--gov-accent);
+.salary-entry-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
 }
 
-[data-theme='dark'] .form-control,
-[data-theme='dark'] .form-select {
-  background-color: var(--gov-panel-bg);
-  color: var(--gov-ink);
+.salary-entry-field-row {
+  display: grid;
+  grid-template-columns: 1fr 8rem;
+  gap: 0.75rem;
+  align-items: center;
 }
 
-[data-theme='dark'] .form-control:focus,
-[data-theme='dark'] .form-select:focus {
-  background-color: var(--gov-panel-bg);
-  color: var(--gov-ink);
-  box-shadow: 0 0 0 0.15rem rgba(91, 155, 213, 0.25);
+.salary-entry-field-row label {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--ax-ink-2);
 }
 
-[data-theme='dark'] .list-group-item {
-  background-color: var(--gov-panel-bg);
-  color: var(--gov-ink);
+.salary-entry-total-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--ax-line-strong);
+  font-weight: 650;
 }
 
-[data-theme='dark'] .card-header.bg-white {
-  background: var(--gov-head-bg) !important;
+.salary-entry-net-value {
+  font-size: 2.25rem;
+  font-weight: 750;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  background: var(--ax-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-variant-numeric: tabular-nums;
 }
 
-[data-theme='dark'] .badge.text-bg-light {
-  background-color: var(--gov-head-bg) !important;
-  color: var(--gov-ink) !important;
-  border-color: var(--gov-border-light) !important;
-}
-
-[data-theme='dark'] .badge.text-bg-secondary {
-  background-color: #3d4f5f !important;
-}
-
-[data-theme='dark'] .progress {
-  background-color: var(--gov-head-bg);
-}
-
-[data-theme='dark'] .modal-content {
-  background-color: var(--gov-panel-bg);
-  color: var(--gov-ink);
-}
-
-[data-theme='dark'] .auth-panel {
-  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.25);
-}
-
-[data-theme='dark'] .btn-outline-primary {
-  color: var(--gov-accent);
-  border-color: var(--gov-accent);
-}
-
-[data-theme='dark'] .btn-outline-primary:hover {
-  background: var(--gov-accent);
-  color: #fff;
-}
-
-[data-theme='dark'] .alert-success {
-  --bs-alert-bg: #1a3d2e;
-  --bs-alert-border-color: #2e6b4f;
-  --bs-alert-color: #b8e0cc;
-}
-
-[data-theme='dark'] .alert-danger {
-  --bs-alert-bg: #3d1f24;
-  --bs-alert-border-color: #7a3040;
-  --bs-alert-color: #f0b8c0;
-}
-
-[data-theme='dark'] .table {
-  --bs-table-bg: transparent;
-  --bs-table-color: var(--gov-ink);
-  --bs-table-hover-bg: var(--gov-row-hover);
-  --bs-table-striped-bg: rgba(255, 255, 255, 0.03);
-}
-
-[data-theme='dark'] .dropdown-menu {
-  background-color: var(--gov-panel-bg);
-  border-color: var(--gov-border);
-}
-
-[data-theme='dark'] .dropdown-item {
-  color: var(--gov-ink);
-}
-
-[data-theme='dark'] .dropdown-item:hover,
-[data-theme='dark'] .dropdown-item:focus {
-  background-color: var(--gov-row-hover);
-  color: var(--gov-ink);
-}
-
-/* ── Attendance calendar ── */
+/* ── Attendance calendar ────────────────────────────────── */
 .att-calendar-legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.35rem;
+  gap: 0.4rem;
 }
 
 .att-cal-chip {
   display: inline-block;
-  padding: 0.1rem 0.45rem;
-  border-radius: 0.2rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
   font-size: 0.75rem;
-  border: 1px solid var(--gov-border-light);
+  border: 1px solid var(--ax-line);
 }
 
 .att-calendar {
-  border: 1px solid var(--gov-border-light);
-  background: var(--gov-panel-bg);
+  overflow: hidden;
+  border: 1px solid var(--ax-line);
+  border-radius: var(--ax-radius);
+  background: var(--ax-surface-strong);
 }
 
 .att-calendar-weekdays,
@@ -780,24 +1161,34 @@ a:hover {
 }
 
 .att-calendar-weekday {
-  padding: 0.35rem 0.25rem;
+  padding: 0.5rem 0.25rem;
   text-align: center;
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 600;
-  background: var(--gov-head-bg);
-  border-bottom: 1px solid var(--gov-border-light);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ax-muted);
+  border-bottom: 1px solid var(--ax-line);
 }
 
 .att-calendar-day {
-  min-height: 4.25rem;
-  border: 1px solid var(--gov-border-light);
-  background: #fff;
-  padding: 0.25rem;
-  text-align: left;
   display: flex;
   flex-direction: column;
   gap: 0.15rem;
+  min-height: 4.5rem;
+  padding: 0.4rem;
+  text-align: left;
+  color: var(--ax-ink);
+  background: transparent;
+  border: 0;
+  border-right: 1px solid var(--ax-line);
+  border-bottom: 1px solid var(--ax-line);
   cursor: pointer;
+  transition: background-color 120ms var(--ax-ease);
+}
+
+.att-calendar-day:hover:not(:disabled) {
+  filter: brightness(0.97);
 }
 
 .att-calendar-day:disabled {
@@ -815,33 +1206,75 @@ a:hover {
   font-weight: 600;
 }
 
-.att-cal-outside {
-  background: #f8f9fa;
-}
+.att-cal-outside { background: var(--ax-surface-sunken); }
 
 .att-cal-selected {
-  outline: 2px solid var(--gov-accent);
-  outline-offset: -2px;
+  box-shadow: inset 0 0 0 2px var(--ax-accent);
 }
 
-.att-cal-present { background: #e8f5ec; }
-.att-cal-absent { background: #fdecea; }
-.att-cal-halfDay { background: #fff4e5; }
-.att-cal-onLeave { background: #e7f0ff; }
-.att-cal-holiday { background: #f0eef8; }
-.att-cal-weekOff { background: #eef1f4; }
+.att-cal-present { background: rgba(16, 185, 129, 0.12); }
+.att-cal-absent { background: rgba(239, 68, 68, 0.12); }
+.att-cal-halfDay { background: rgba(245, 158, 11, 0.14); }
+.att-cal-onLeave { background: rgba(79, 70, 229, 0.12); }
+.att-cal-holiday { background: rgba(168, 85, 247, 0.12); }
+.att-cal-weekOff { background: var(--ax-surface-sunken); }
 
-[data-theme='dark'] .att-calendar-day {
-  background: var(--gov-panel-bg);
+[data-theme='dark'] .att-cal-present { background: rgba(52, 211, 153, 0.16); }
+[data-theme='dark'] .att-cal-absent { background: rgba(248, 113, 113, 0.16); }
+[data-theme='dark'] .att-cal-halfDay { background: rgba(251, 191, 36, 0.16); }
+[data-theme='dark'] .att-cal-onLeave { background: rgba(129, 140, 248, 0.18); }
+[data-theme='dark'] .att-cal-holiday { background: rgba(192, 132, 252, 0.16); }
+
+/* ── Route transitions (View Transitions API) ───────────── */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 160ms;
+  animation-timing-function: var(--ax-ease);
 }
 
-[data-theme='dark'] .att-cal-outside {
-  background: rgba(255, 255, 255, 0.03);
+::view-transition-old(root) {
+  animation-name: ax-fade-out;
 }
 
-[data-theme='dark'] .att-cal-present { background: rgba(46, 107, 79, 0.25); }
-[data-theme='dark'] .att-cal-absent { background: rgba(180, 60, 50, 0.22); }
-[data-theme='dark'] .att-cal-halfDay { background: rgba(200, 130, 40, 0.22); }
-[data-theme='dark'] .att-cal-onLeave { background: rgba(50, 90, 160, 0.25); }
-[data-theme='dark'] .att-cal-holiday { background: rgba(100, 80, 140, 0.22); }
-[data-theme='dark'] .att-cal-weekOff { background: rgba(120, 130, 140, 0.18); }
+::view-transition-new(root) {
+  animation-name: ax-fade-in;
+}
+
+/* Keep the header still while only the page content cross-fades. */
+.ax-header {
+  view-transition-name: ax-header;
+}
+
+::view-transition-group(ax-header) {
+  animation: none;
+}
+
+@keyframes ax-fade-out {
+  to { opacity: 0; }
+}
+
+@keyframes ax-fade-in {
+  from { opacity: 0; transform: translateY(4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Browsers without backdrop-filter get solid surfaces instead of see-through. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .ax-header,
+  .auth-panel,
+  .dropdown-menu {
+    background: var(--ax-surface-strong);
+  }
+}

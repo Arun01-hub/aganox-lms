@@ -9,6 +9,7 @@ import { NavigationMenuItem, NavigationService } from '../core/navigation.servic
   standalone: true,
   imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslatePipe],
   template: `
+    <div class="ax-header">
     <header class="gov-topbar">
       <a class="gov-topbar-brand" routerLink="/">
         <i class="bi bi-bank2" aria-hidden="true"></i>
@@ -21,12 +22,12 @@ import { NavigationMenuItem, NavigationService } from '../core/navigation.servic
         </a>
         <button class="btn btn-sm btn-outline-light" type="button" (click)="auth.logout()">
           <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
-          {{ 'nav.logout' | translate }}
+          <span class="d-none d-sm-inline">{{ 'nav.logout' | translate }}</span>
         </button>
       </div>
     </header>
 
-    <nav class="gov-menubar navbar-nav flex-row flex-wrap">
+    <nav class="gov-menubar" aria-label="Main">
       @for (item of navigation.menu(); track item.id) {
         @if (item.children.length) {
           <div class="nav-item dropdown" [class.show]="openDropdown() === item.id">
@@ -74,8 +75,9 @@ import { NavigationMenuItem, NavigationService } from '../core/navigation.servic
         }
       }
     </nav>
+    </div>
 
-    <main class="gov-content container-fluid">
+    <main class="gov-content">
       <router-outlet />
     </main>
   `
