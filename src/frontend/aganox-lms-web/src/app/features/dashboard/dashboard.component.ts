@@ -17,8 +17,8 @@ import { LocalizedDatePipe } from '../../core/localized-date.pipe';
   imports: [RouterLink, TranslatePipe, LocalizedDatePipe],
   template: `
     <header class="mb-4">
-      <h1 class="h3 mb-1">{{ 'dashboard.title' | translate }}</h1>
-      <p class="text-muted mb-0">{{ 'dashboard.welcome' | translate:{ name: auth.user()?.userName } }}</p>
+      <h1>{{ 'dashboard.title' | translate }}</h1>
+      <p>{{ 'dashboard.welcome' | translate:{ name: auth.user()?.userName } }}</p>
     </header>
 
     @if (error()) {
@@ -26,140 +26,120 @@ import { LocalizedDatePipe } from '../../core/localized-date.pipe';
     }
 
     @if (employee()) {
-      <div class="gov-section dashboard-panel mb-4">
-        <div class="gov-section-head">{{ 'dashboard.myLeave' | translate }}</div>
+      <section class="gov-section dashboard-panel">
+        <div class="gov-section-head">
+          <span>{{ 'dashboard.myLeave' | translate }}</span>
+          <a routerLink="/leave/apply" class="btn btn-sm btn-aganox">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>{{ 'dashboard.applyLeave' | translate }}
+          </a>
+        </div>
         <div class="gov-section-body">
-          <div class="row g-3 mb-3">
+          <div class="ax-stats">
             @for (b of employee()!.balances; track b.leaveTypeCode) {
-              <div class="col-md-6 col-lg-4">
-                <div class="card border-0 shadow-sm h-100 dashboard-balance-card" [attr.data-leave-code]="b.leaveTypeCode">
-                  <div class="card-body">
-                    <div class="d-flex align-items-center gap-2 mb-1">
-                      <span class="badge rounded-pill dashboard-leave-badge" [attr.data-leave-code]="b.leaveTypeCode">{{ b.leaveTypeCode }}</span>
-                      <div class="text-muted small">{{ leaveTypeLabel(b) }}</div>
-                    </div>
-                    <div class="gov-stat-value">{{ b.remaining }}</div>
-                    <div class="small text-muted">{{ 'dashboard.daysRemaining' | translate }}</div>
-                  </div>
+              <div class="ax-stat dashboard-balance-card" [attr.data-leave-code]="b.leaveTypeCode">
+                <div class="ax-stat-label">
+                  <span class="badge dashboard-leave-badge" [attr.data-leave-code]="b.leaveTypeCode">{{ b.leaveTypeCode }}</span>
+                  {{ leaveTypeLabel(b) }}
                 </div>
+                <div class="gov-stat-value">{{ b.remaining }}</div>
+                <div class="ax-stat-hint">{{ 'dashboard.daysRemaining' | translate }}</div>
               </div>
             } @empty {
-              <div class="col-12">
-                <div class="alert alert-light border mb-0">{{ 'dashboard.noLeaveBalances' | translate }}</div>
-              </div>
+              <p class="ax-empty mb-0">{{ 'dashboard.noLeaveBalances' | translate }}</p>
             }
           </div>
-          <div class="row g-3">
+
+          <hr class="ax-divider" />
+
+          <div class="row g-4">
             <div class="col-lg-6">
-              <div class="card border-0 shadow-sm">
-                <div class="card-header bg-white fw-semibold">{{ 'dashboard.upcomingLeave' | translate }}</div>
-                <ul class="list-group list-group-flush">
-                  @for (l of employee()!.upcomingLeaves; track l.id) {
-                    <li class="list-group-item">{{ l.fromDate | localizedDate }} – {{ l.toDate | localizedDate }} · {{ l.leaveTypeName }}</li>
-                  } @empty {
-                    <li class="list-group-item text-muted">{{ 'dashboard.noUpcomingLeave' | translate }}</li>
-                  }
-                </ul>
-              </div>
+              <h2 class="ax-subhead">{{ 'dashboard.upcomingLeave' | translate }}</h2>
+              <ul class="ax-list">
+                @for (l of employee()!.upcomingLeaves; track l.id) {
+                  <li>
+                    <span>{{ l.fromDate | localizedDate }} – {{ l.toDate | localizedDate }}</span>
+                    <span class="text-muted small">{{ l.leaveTypeName }}</span>
+                  </li>
+                } @empty {
+                  <li class="ax-empty">{{ 'dashboard.noUpcomingLeave' | translate }}</li>
+                }
+              </ul>
             </div>
             <div class="col-lg-6">
-              <div class="card border-0 shadow-sm">
-                <div class="card-header bg-white fw-semibold d-flex justify-content-between">
-                  <span>{{ 'dashboard.pendingRequests' | translate }}</span>
-                  <a routerLink="/leave/apply" class="btn btn-sm btn-aganox">{{ 'dashboard.applyLeave' | translate }}</a>
-                </div>
-                <ul class="list-group list-group-flush">
-                  @for (l of employee()!.pendingRequests; track l.id) {
-                    <li class="list-group-item d-flex justify-content-between">
-                      <span>{{ l.fromDate | localizedDate }} · {{ l.leaveTypeName }}</span>
-                      <span class="badge text-bg-secondary">{{ ('status.' + l.status) | translate }}</span>
-                    </li>
-                  } @empty {
-                    <li class="list-group-item text-muted">{{ 'dashboard.noPendingRequests' | translate }}</li>
-                  }
-                </ul>
-              </div>
+              <h2 class="ax-subhead">{{ 'dashboard.pendingRequests' | translate }}</h2>
+              <ul class="ax-list">
+                @for (l of employee()!.pendingRequests; track l.id) {
+                  <li>
+                    <span>{{ l.fromDate | localizedDate }} · {{ l.leaveTypeName }}</span>
+                    <span class="badge text-bg-secondary">{{ ('status.' + l.status) | translate }}</span>
+                  </li>
+                } @empty {
+                  <li class="ax-empty">{{ 'dashboard.noPendingRequests' | translate }}</li>
+                }
+              </ul>
             </div>
           </div>
         </div>
-      </div>
+      </section>
     }
 
     @if (manager() || admin()) {
-      <div class="gov-section dashboard-panel">
-        <div class="gov-section-head">{{ 'dashboard.organization' | translate }}</div>
-        <div class="gov-section-body">
-          @if (admin()) {
-            <div class="row g-3 mb-3">
-              <div class="col-md-3">
-                <div class="card border-0 shadow-sm h-100">
-                  <div class="card-body">
-                    <div class="text-muted small">{{ 'dashboard.employees' | translate }}</div>
-                    <div class="gov-stat-value">{{ admin()!.totalEmployees }}</div>
-                  </div>
-                </div>
-              </div>
-              <div class="col-md-3">
-                <div class="card border-0 shadow-sm h-100">
-                  <div class="card-body">
-                    <div class="text-muted small">{{ 'dashboard.active' | translate }}</div>
-                    <div class="gov-stat-value">{{ admin()!.activeEmployees }}</div>
-                  </div>
-                </div>
-              </div>
-              <div class="col-md-3">
-                <div class="card border-0 shadow-sm h-100">
-                  <div class="card-body">
-                    <div class="text-muted small">{{ 'dashboard.onLeaveToday' | translate }}</div>
-                    <div class="gov-stat-value">{{ admin()!.onLeaveToday }}</div>
-                  </div>
-                </div>
-              </div>
-              <div class="col-md-3">
-                <div class="card border-0 shadow-sm h-100">
-                  <div class="card-body">
-                    <div class="text-muted small">{{ 'dashboard.pendingApprovals' | translate }}</div>
-                    <div class="gov-stat-value">{{ admin()!.pendingApprovals }}</div>
-                  </div>
-                </div>
-              </div>
-            </div>
+      <section class="gov-section dashboard-panel">
+        <div class="gov-section-head">
+          <span>{{ 'dashboard.organization' | translate }}</span>
+          @if (admin() && auth.hasPermission('Reports.View')) {
+            <a routerLink="/reports" class="btn btn-sm btn-outline-primary">
+              <i class="bi bi-bar-chart-line" aria-hidden="true"></i>{{ 'dashboard.openReports' | translate }}
+            </a>
           }
+        </div>
+        <div class="gov-section-body">
+          <div class="ax-stats">
+            @if (admin()) {
+              <div class="ax-stat">
+                <div class="ax-stat-label"><i class="bi bi-people" aria-hidden="true"></i>{{ 'dashboard.employees' | translate }}</div>
+                <div class="gov-stat-value">{{ admin()!.totalEmployees }}</div>
+              </div>
+              <div class="ax-stat">
+                <div class="ax-stat-label"><i class="bi bi-person-check" aria-hidden="true"></i>{{ 'dashboard.active' | translate }}</div>
+                <div class="gov-stat-value">{{ admin()!.activeEmployees }}</div>
+              </div>
+              <div class="ax-stat">
+                <div class="ax-stat-label"><i class="bi bi-calendar2-x" aria-hidden="true"></i>{{ 'dashboard.onLeaveToday' | translate }}</div>
+                <div class="gov-stat-value">{{ admin()!.onLeaveToday }}</div>
+              </div>
+            }
+            <div class="ax-stat">
+              <div class="ax-stat-label"><i class="bi bi-inbox" aria-hidden="true"></i>{{ 'dashboard.pendingApprovals' | translate }}</div>
+              <div class="gov-stat-value ax-gradient-text">{{ manager() ? manager()!.pendingApprovalsCount : admin()!.pendingApprovals }}</div>
+              @if (manager()) {
+                <a routerLink="/approvals" class="small">{{ 'dashboard.goToInbox' | translate }} →</a>
+              }
+            </div>
+          </div>
 
           @if (manager()) {
-            <div class="row g-3 mb-3">
-              <div class="col-md-4">
-                <div class="card border-0 shadow-sm h-100">
-                  <div class="card-body">
-                    <div class="text-muted small">{{ 'dashboard.pendingApprovals' | translate }}</div>
-                    <div class="gov-stat-value">{{ manager()!.pendingApprovalsCount }}</div>
-                    <a routerLink="/approvals" class="small">{{ 'dashboard.goToInbox' | translate }}</a>
-                  </div>
-                </div>
+            <hr class="ax-divider" />
+            <div class="row g-4">
+              <div class="col-lg-5">
+                <h2 class="ax-subhead">{{ 'dashboard.onLeaveToday' | translate }}</h2>
+                <ul class="ax-list">
+                  @for (t of manager()!.teamOnLeaveToday; track t.employeeId) {
+                    <li><span>{{ t.employeeName }}</span><span class="text-muted small">{{ t.leaveTypeName }}</span></li>
+                  } @empty {
+                    <li class="ax-empty">{{ 'dashboard.fullTeamAvailable' | translate }}</li>
+                  }
+                </ul>
               </div>
-              <div class="col-md-8">
-                <div class="card border-0 shadow-sm h-100">
-                  <div class="card-header bg-white fw-semibold">{{ 'dashboard.onLeaveToday' | translate }}</div>
-                  <ul class="list-group list-group-flush">
-                    @for (t of manager()!.teamOnLeaveToday; track t.employeeId) {
-                      <li class="list-group-item">{{ t.employeeName }} · {{ t.leaveTypeName }}</li>
-                    } @empty {
-                      <li class="list-group-item text-muted">{{ 'dashboard.fullTeamAvailable' | translate }}</li>
-                    }
-                  </ul>
-                </div>
-              </div>
-            </div>
-            <div class="card border-0 shadow-sm mb-3">
-              <div class="card-header bg-white fw-semibold">{{ 'dashboard.teamCalendar' | translate }}</div>
-              <div class="card-body">
+              <div class="col-lg-7">
+                <h2 class="ax-subhead">{{ 'dashboard.teamCalendar' | translate }}</h2>
                 <div class="d-flex flex-wrap gap-1">
                   @for (entry of manager()!.teamCalendar; track entry.date + entry.employeeId) {
-                    <span class="badge text-bg-light border" [title]="entry.employeeName">
+                    <span class="badge text-bg-light" [title]="entry.employeeName">
                       {{ entry.date.slice(8) }} {{ entry.leaveTypeCode.charAt(0) }}
                     </span>
                   } @empty {
-                    <span class="text-muted">{{ 'dashboard.noTeamLeaveMonth' | translate }}</span>
+                    <span class="ax-empty">{{ 'dashboard.noTeamLeaveMonth' | translate }}</span>
                   }
                 </div>
               </div>
@@ -167,50 +147,34 @@ import { LocalizedDatePipe } from '../../core/localized-date.pipe';
           }
 
           @if (admin()) {
-            <div class="row g-3">
+            <hr class="ax-divider" />
+            <div class="row g-4">
               <div class="col-lg-6">
-                <div class="card border-0 shadow-sm h-100">
-                  <div class="card-header bg-white fw-semibold">{{ 'dashboard.leaveByDepartment' | translate }}</div>
-                  <div class="card-body">
-                    @for (d of admin()!.leavesByDepartment; track d.departmentName) {
-                      <div class="mb-2">
-                        <div class="d-flex justify-content-between small"><span>{{ d.departmentName }}</span><span>{{ d.totalDays }}d</span></div>
-                        <div class="progress" style="height:8px">
-                          <div class="progress-bar bg-primary" [style.width.%]="barWidth(d.totalDays)"></div>
-                        </div>
-                      </div>
-                    } @empty {
-                      <p class="text-muted mb-0">{{ 'dashboard.noApprovedLeaveData' | translate }}</p>
-                    }
+                <h2 class="ax-subhead">{{ 'dashboard.leaveByDepartment' | translate }}</h2>
+                @for (d of admin()!.leavesByDepartment; track d.departmentName) {
+                  <div class="mb-3">
+                    <div class="d-flex justify-content-between small mb-1"><span>{{ d.departmentName }}</span><span class="text-muted">{{ d.totalDays }}d</span></div>
+                    <div class="ax-bar"><span [style.width.%]="barWidth(d.totalDays)"></span></div>
                   </div>
-                </div>
+                } @empty {
+                  <p class="ax-empty mb-0">{{ 'dashboard.noApprovedLeaveData' | translate }}</p>
+                }
               </div>
               <div class="col-lg-6">
-                <div class="card border-0 shadow-sm h-100">
-                  <div class="card-header bg-white fw-semibold">{{ 'dashboard.monthlyTrend' | translate }}</div>
-                  <div class="card-body">
-                    @for (m of admin()!.monthlyTrend; track m.month) {
-                      <div class="mb-2">
-                        <div class="d-flex justify-content-between small"><span>{{ m.month }}</span><span>{{ 'dashboard.reqCount' | translate:{ days: m.totalDays, count: m.requestCount } }}</span></div>
-                        <div class="progress" style="height:8px">
-                          <div class="progress-bar bg-success" [style.width.%]="barWidth(m.totalDays)"></div>
-                        </div>
-                      </div>
-                    } @empty {
-                      <p class="text-muted mb-0">{{ 'dashboard.noTrendData' | translate }}</p>
-                    }
+                <h2 class="ax-subhead">{{ 'dashboard.monthlyTrend' | translate }}</h2>
+                @for (m of admin()!.monthlyTrend; track m.month) {
+                  <div class="mb-3">
+                    <div class="d-flex justify-content-between small mb-1"><span>{{ m.month }}</span><span class="text-muted">{{ 'dashboard.reqCount' | translate:{ days: m.totalDays, count: m.requestCount } }}</span></div>
+                    <div class="ax-bar ax-bar-success"><span [style.width.%]="barWidth(m.totalDays)"></span></div>
                   </div>
-                </div>
+                } @empty {
+                  <p class="ax-empty mb-0">{{ 'dashboard.noTrendData' | translate }}</p>
+                }
               </div>
             </div>
-            @if (auth.hasPermission('Reports.View')) {
-              <div class="mt-3">
-                <a routerLink="/reports" class="btn btn-outline-primary btn-sm">{{ 'dashboard.openReports' | translate }}</a>
-              </div>
-            }
           }
         </div>
-      </div>
+      </section>
     }
   `
 })
