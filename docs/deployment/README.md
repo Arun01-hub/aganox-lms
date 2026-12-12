@@ -11,7 +11,7 @@ Aganox LMS ships as a **self-contained** Windows x64 package. The installer:
 
 - Installs the API + Angular UI under `Program Files\Aganox\LMS`
 - Writes runtime config to `ProgramData\Aganox\LMS`
-- Registers a **Windows Service** (`AganoxLmsApi`, automatic start)
+- Registers a **Windows Service** (`AganoxLmsApi`, delayed automatic start). When SQL Server runs on the same machine, the service depends on it, so after a reboot it never starts before the database is available
 - Configures SQL Server Express or full SQL Server (not LocalDB)
 
 | Component | Requirement |

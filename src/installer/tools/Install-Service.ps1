@@ -6,6 +6,9 @@ param(
 
     [int]$Port = 8080,
     [string]$ServiceAccount = "LocalSystem",
+    # SQL Server the API connects to (e.g. ".\SQLEXPRESS"). When it is an instance on this
+    # machine, the service is made to depend on it so it never starts before SQL Server.
+    [string]$SqlServer = "",
     [string]$LogFile = ""
 )
 
@@ -24,6 +27,28 @@ function Write-Log {
     }
 }
 
+# Maps a SQL Server address to the Windows service of a local instance:
+# ".\SQLEXPRESS" -> "MSSQL$SQLEXPRESS", "localhost" -> "MSSQLSERVER".
+# Returns $null for remote servers, LocalDB, or instances not installed here.
+function Get-LocalSqlServiceName {
+    param([string]$Server)
+
+    if (-not $Server) { return $null }
+    $value = $Server.Trim() -replace '^(tcp|np|lpc):', '' -replace ',\d+$', ''
+    if ($value -match '^\(localdb\)') { return $null }
+
+    $parts = $value.Split('\', 2)
+    $hostName = $parts[0]
+    $instance = if ($parts.Count -gt 1) { $parts[1] } else { '' }
+
+    $localNames = @('.', '(local)', 'localhost', '127.0.0.1', '::1', $env:COMPUTERNAME)
+    if (-not ($localNames | Where-Object { $_ -and $_ -ieq $hostName })) { return $null }
+
+    $name = if (-not $instance -or $instance -ieq 'MSSQLSERVER') { 'MSSQLSERVER' } else { "MSSQL`$$instance" }
+    if (Get-Service -Name $name -ErrorAction SilentlyContinue) { return $name }
+    return $null
+}
+
 $existing = Get-Service -Name $serviceName -ErrorAction SilentlyContinue
 if ($existing) {
     Write-Log "Stopping existing service '$serviceName'..."
@@ -40,9 +65,22 @@ if ($existing) {
 
 $binPath = "`"$exePath`""
 Write-Log "Creating service '$serviceName' -> $exePath"
-& sc.exe create $serviceName binPath= $binPath start= auto DisplayName= "$displayName" | Out-Null
+# Delayed start: begin after boot settles, so SQL Server and the network are up first.
+& sc.exe create $serviceName binPath= $binPath start= delayed-auto DisplayName= "$displayName" | Out-Null
 if ($LASTEXITCODE -ne 0) {
     throw "sc.exe create failed with exit code $LASTEXITCODE"
+}
+
+$sqlServiceName = Get-LocalSqlServiceName -Server $SqlServer
+if ($sqlServiceName) {
+    Write-Log "Service will wait for SQL Server service '$sqlServiceName'."
+    & sc.exe config $serviceName depend= $sqlServiceName | Out-Null
+    if ($LASTEXITCODE -ne 0) {
+        throw "sc.exe config depend failed with exit code $LASTEXITCODE"
+    }
+}
+elseif ($SqlServer) {
+    Write-Log "SQL Server '$SqlServer' is not a local instance; no service dependency set."
 }
 
 if ($ServiceAccount -and $ServiceAccount -ne "LocalSystem") {

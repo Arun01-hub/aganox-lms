@@ -222,6 +222,7 @@ if (-not $SkipServiceInstall) {
         -InstallDir $InstallDir `
         -Port $Port `
         -ServiceAccount $ServiceAccount `
+        -SqlServer $SqlServer `
         -LogFile $LogFile
 
     if ($LASTEXITCODE -ne 0) {
