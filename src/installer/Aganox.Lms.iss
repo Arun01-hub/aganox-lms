@@ -41,7 +41,7 @@ Name: "firewall"; Description: "Add Windows &Firewall rule for the HTTP port"; G
 
 [Files]
 Source: "{#PublishDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "prerequisites\SQL2022-SSEI-Expr.exe"; DestDir: "{tmp}"; Flags: deleteafterinstall; Check: NeedsSqlExpressBootstrapper
+Source: "prerequisites\SQL2025-SSEI-Expr.exe"; DestDir: "{tmp}"; Flags: deleteafterinstall; Check: NeedsSqlExpressBootstrapper
 
 [Icons]
 Name: "{group}\{#AppName} Web UI"; Filename: "{code:GetWebUiUrl}"; Flags: excludefromshowinnewinstall
@@ -277,7 +277,7 @@ begin
       'Choose how to provide SQL Server for Aganox LMS. Installing SQL Server Express is recommended for new deployments.' + #13#10 +
       'Internet access is required during Express setup to download engine files.',
       True, False);
-    SqlExpressPage.Add('Install SQL Server 2022 Express ({#SqlExpressInstance} instance) — recommended');
+    SqlExpressPage.Add('Install SQL Server 2025 Express ({#SqlExpressInstance} instance) — recommended');
     SqlExpressPage.Add('Skip SQL Server install (I will configure an existing server manually)');
     SqlExpressPage.SelectedValueIndex := 0;
     AfterPage := SqlExpressPage.ID;
@@ -385,7 +385,7 @@ begin
     Exit;
   end;
 
-  BootstrapperPath := ExpandConstant('{tmp}\SQL2022-SSEI-Expr.exe');
+  BootstrapperPath := ExpandConstant('{tmp}\SQL2025-SSEI-Expr.exe');
   Ps1Path := ExpandConstant('{app}\tools\Install-SqlExpress.ps1');
   LogPath := InstallerLogDir + '\Install-SqlExpress.log';
 
@@ -398,7 +398,7 @@ begin
 
   if not FileExists(BootstrapperPath) then
   begin
-    FailInstall('SQL2022-SSEI-Expr.exe not found in temporary folder.');
+    FailInstall('SQL2025-SSEI-Expr.exe not found in temporary folder.');
     Result := False;
     Exit;
   end;

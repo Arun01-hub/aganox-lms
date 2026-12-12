@@ -1,4 +1,4 @@
-# Installs SQL Server 2022 Express (SQLEXPRESS instance) when no suitable instance exists.
+# Installs SQL Server 2025 Express (SQLEXPRESS instance) when no suitable instance exists.
 # Called by the Inno Setup installer.
 
 param(
@@ -75,13 +75,13 @@ if (Test-SqlInstanceExists -Name $InstanceName) {
 }
 
 if ($InstanceName -ne "SQLEXPRESS") {
-    throw "The SQL2022-SSEI-Expr bootstrapper only supports the default SQLEXPRESS instance name."
+    throw "The SQL2025-SSEI-Expr bootstrapper only supports the default SQLEXPRESS instance name."
 }
 
 Write-Log "Running bootstrapper: $BootstrapperPath"
 Write-Log "Internet access is required; the bootstrapper downloads engine files during setup."
 
-# SQL2022-SSEI-Expr.exe is a small web bootstrapper. It only accepts a limited set of
+# SQL2025-SSEI-Expr.exe is a small web bootstrapper. It only accepts a limited set of
 # parameters (/ACTION, /QUIET, /IACCEPTSQLSERVERLICENSETERMS, /ENU, etc.). Passing
 # setup.exe options such as /FEATURES or /INSTANCENAME causes immediate exit code -1.
 $arguments = @(
@@ -95,8 +95,9 @@ $arguments = @(
 $proc = Start-Process -FilePath $BootstrapperPath -ArgumentList $arguments -PassThru -Wait
 Write-Log "Bootstrapper exit code: $($proc.ExitCode)"
 
-$sqlSetupLogRoot = Join-Path ${env:ProgramFiles} "Microsoft SQL Server\160\Setup Bootstrap\Log"
-if (Test-Path $sqlSetupLogRoot) {
+# SQL Server 2025 writes setup logs under 170; older versions use 160 (2022) and so on.
+$sqlSetupLogRoot = @("170", "160") | ForEach-Object { Join-Path ${env:ProgramFiles} "Microsoft SQL Server\$_\Setup Bootstrap\Log" } | Where-Object { Test-Path $_ } | Select-Object -First 1
+if ($sqlSetupLogRoot) {
     $latestSetupLog = Get-ChildItem -Path $sqlSetupLogRoot -Directory -ErrorAction SilentlyContinue |
         Sort-Object LastWriteTime -Descending |
         Select-Object -First 1

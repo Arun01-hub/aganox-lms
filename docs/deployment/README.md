@@ -32,7 +32,7 @@ Setup **detects existing SQL Server instances** in the registry:
 
 | Machine state | Default wizard behavior |
 |---------------|-------------------------|
-| **No SQL instance found** | Offers to **install SQL Server 2022 Express** (`SQLEXPRESS`) — selected by default. Requires internet during setup to download engine files. |
+| **No SQL instance found** | Offers to **install SQL Server 2025 Express** (`SQLEXPRESS`) — selected by default. Requires internet during setup to download engine files. |
 | **Existing instance found** | Skips Express install; pre-fills the best detected instance (`.\SQLEXPRESS`, then default instance `.`, then first found). **Create AganoxLms database** is checked by default. |
 
 ### Run setup
