@@ -20,7 +20,7 @@ $prereqDir = Join-Path $repoRoot "src\installer\prerequisites"
 function Ensure-SqlExpressBootstrapper {
     param([string]$TargetDir)
 
-    $exePath = Join-Path $TargetDir "SQL2022-SSEI-Expr.exe"
+    $exePath = Join-Path $TargetDir "SQL2025-SSEI-Expr.exe"
     if (Test-Path $exePath) {
         $existing = Get-Item $exePath
         if ($existing.Length -gt 1MB) {
@@ -30,14 +30,15 @@ function Ensure-SqlExpressBootstrapper {
     }
 
     Write-Host ""
-    Write-Host "=== Downloading SQL Server 2022 Express bootstrapper ===" -ForegroundColor Cyan
+    Write-Host "=== Downloading SQL Server 2025 Express bootstrapper ===" -ForegroundColor Cyan
     New-Item -ItemType Directory -Path $TargetDir -Force | Out-Null
 
-    $url = "https://download.microsoft.com/download/5/1/4/5145fe04-4d30-4b85-b0d1-39533663a2f1/SQL2022-SSEI-Expr.exe"
+    # Microsoft's permanent link for the current SQL Server Express web bootstrapper (2025).
+    $url = "https://go.microsoft.com/fwlink/?linkid=2216019"
     Invoke-WebRequest -Uri $url -OutFile $exePath -UseBasicParsing
 
     if (-not (Test-Path $exePath) -or (Get-Item $exePath).Length -lt 1MB) {
-        throw "SQL2022-SSEI-Expr.exe download failed or file is too small. Check network access and retry."
+        throw "SQL2025-SSEI-Expr.exe download failed or file is too small. Check network access and retry."
     }
 
     Write-Host "Saved SQL Express bootstrapper to $exePath" -ForegroundColor Green
